@@ -1,0 +1,12 @@
+{
+  "restaurantName": "Pizza House",
+  "tagline": "Гаряча піца з доставкою",
+  "currency": "₴",
+  "accentColor": "#E63946",
+  "phone": "",
+  "workingHours": "10:00–22:00",
+  "menuUrl": "https://prenatal-clench-daylong.ngrok-free.dev/webhook/menu",
+  "orderUrl": "",
+  "categoryOrder": ["Піца", "Закуски", "Напої", "Десерти"],
+  "photos": {}
+}

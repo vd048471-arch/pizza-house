@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Меню</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0E0E10;
+    --card: #18181C;
+    --card-2: #222228;
+    --line: #2C2C33;
+    --text: #FFFFFF;
+    --muted: #9A9AA3;
+    --accent: #E63946;
+    --accent-soft: rgba(230, 57, 70, 0.14);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); color: var(--text); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px; line-height: 1.4; min-height: 100vh; padding-bottom: 110px;
+  }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  input, textarea { font: inherit; color: var(--text); }
+
+  /* ---------- Шапка ---------- */
+  .header { padding: 22px 18px 10px; }
+  .header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+  .header h1 span { color: var(--accent); }
+  .header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+
+  /* ---------- Категорії ---------- */
+  .tabs {
+    position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto;
+    padding: 12px 18px; background: rgba(14, 14, 16, 0.92); backdrop-filter: blur(10px);
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto; padding: 9px 16px; border-radius: 999px; background: var(--card);
+    color: var(--muted); font-weight: 600; font-size: 14px; border: 1px solid var(--line);
+  }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ---------- Меню ---------- */
+  .section-title { font-size: 20px; font-weight: 800; padding: 18px 18px 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 18px; }
+  .card {
+    background: var(--card); border-radius: var(--radius); overflow: hidden;
+    display: flex; flex-direction: column; border: 1px solid var(--line);
+  }
+  .card.off { opacity: 0.45; }
+  .photo { aspect-ratio: 1 / 1; width: 100%; object-fit: cover; display: block; background: var(--card-2); }
+  .photo-ph {
+    aspect-ratio: 1 / 1; width: 100%; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 30% 25%, rgba(230,57,70,0.35), transparent 60%), var(--card-2);
+    font-size: 42px; font-weight: 800; color: rgba(255,255,255,0.85);
+  }
+  .card-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .card-name { font-weight: 700; font-size: 15px; }
+  .card-desc { color: var(--muted); font-size: 12.5px; flex: 1; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .price { font-weight: 800; font-size: 16px; }
+  .add {
+    width: 36px; height: 36px; border-radius: 12px; background: var(--accent);
+    font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+  .qty { display: flex; align-items: center; gap: 8px; }
+  .qty button {
+    width: 30px; height: 30px; border-radius: 10px; background: var(--card-2);
+    font-size: 18px; font-weight: 700; border: 1px solid var(--line);
+  }
+  .qty b { min-width: 16px; text-align: center; }
+  .badge-off { color: var(--muted); font-size: 12px; font-weight: 600; }
+
+  /* ---------- Нижня панель кошика ---------- */
+  .cart-bar {
+    position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 10;
+    background: var(--accent); border-radius: 16px; padding: 15px 18px;
+    display: none; align-items: center; justify-content: space-between;
+    font-weight: 700; box-shadow: 0 10px 30px rgba(230, 57, 70, 0.35);
+  }
+  .cart-bar.show { display: flex; }
+
+  /* ---------- Екрани кошика й оформлення ---------- */
+  .screen { display: none; padding: 18px; }
+  .screen.show { display: block; }
+  .back { color: var(--muted); font-weight: 600; margin-bottom: 14px; }
+  .screen h2 { font-size: 24px; font-weight: 800; margin-bottom: 14px; }
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .row .name { font-weight: 600; }
+  .row .sub { color: var(--muted); font-size: 13px; }
+  .total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; margin: 16px 0; }
+  .btn {
+    width: 100%; padding: 16px; border-radius: 16px; background: var(--accent);
+    font-weight: 800; font-size: 16px;
+  }
+  .btn:disabled { opacity: 0.5; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  .field input, .field textarea {
+    width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 13px 14px; outline: none;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--accent); }
+  .switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .switch button {
+    padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+    font-weight: 700; color: var(--muted);
+  }
+  .switch button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+  .error { color: #FF8A8A; font-size: 13px; margin-bottom: 10px; min-height: 18px; }
+
+  /* ---------- Стани ---------- */
+  .state { text-align: center; color: var(--muted); padding: 60px 24px; }
+  .state b { display: block; color: var(--text); font-size: 18px; margin-bottom: 8px; }
+  .state code { display: block; margin-top: 12px; font-size: 12px; color: #FF8A8A; word-break: break-all; }
+  .done { text-align: center; padding: 60px 24px; }
+  .done .icon {
+    width: 72px; height: 72px; border-radius: 50%; background: var(--accent); margin: 0 auto 18px;
+    display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800;
+  }
+</style>
+</head>
+<body>
+
+<!-- Головний екран: меню -->
+<div id="menuScreen">
+  <div class="header">
+    <h1 id="title">Меню</h1>
+    <p id="tagline"></p>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="menu"><div class="state"><b>Завантажуємо меню…</b></div></div>
+</div>
+
+<!-- Кошик -->
+<div class="screen" id="cartScreen">
+  <button class="back" data-go="menu">← До меню</button>
+  <h2>Кошик</h2>
+  <div id="cartList"></div>
+  <div class="total"><span>Разом</span><span id="cartTotal"></span></div>
+  <button class="btn" data-go="checkout">Оформити замовлення</button>
+</div>
+
+<!-- Оформлення -->
+<div class="screen" id="checkoutScreen">
+  <button class="back" data-go="cart">← До кошика</button>
+  <h2>Оформлення</h2>
+  <div class="switch">
+    <button id="optDelivery" class="active" data-mode="delivery">Доставка</button>
+    <button id="optPickup" data-mode="pickup">Самовивіз</button>
+  </div>
+  <div class="field"><label for="fName">Ім'я</label><input id="fName" autocomplete="name"></div>
+  <div class="field"><label for="fPhone">Телефон</label><input id="fPhone" type="tel" inputmode="tel" placeholder="+380" autocomplete="tel"></div>
+  <div class="field" id="addressField"><label for="fAddress">Адреса доставки</label><input id="fAddress" autocomplete="street-address"></div>
+  <div class="field"><label for="fComment">Коментар (необов'язково)</label><textarea id="fComment" rows="2"></textarea></div>
+  <div class="total"><span>До сплати</span><span id="checkoutTotal"></span></div>
+  <div class="error" id="formError"></div>
+  <button class="btn" id="submitBtn">Підтвердити замовлення</button>
+</div>
+
+<!-- Успіх -->
+<div class="screen" id="doneScreen">
+  <div class="done">
+    <div class="icon">✓</div>
+    <h2>Замовлення прийнято</h2>
+    <p class="sub" id="doneText" style="color:var(--muted)"></p>
+  </div>
+</div>
+
+<!-- Плаваюча кнопка кошика -->
+<button class="cart-bar" id="cartBar" data-go="cart">
+  <span id="cartBarCount"></span><span id="cartBarTotal"></span>
+</button>
+
+<script>
+(() => {
+  // ===== Стан застосунку =====
+  const tg = window.Telegram && window.Telegram.WebApp;
+  let config = {};
+  let items = [];            // меню з n8n: [{id, name, category, description, price, available}]
+  const cart = new Map();    // id -> кількість
+  let mode = 'delivery';     // 'delivery' | 'pickup'
+  let sending = false;       // захист від подвійного натискання
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = (n) => `${Number(n).toLocaleString('uk-UA')} ${config.currency || '₴'}`;
+  const byId = (id) => items.find(i => String(i.id) === String(id));
+
+  // ===== Запуск =====
+  async function start() {
+    if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0E0E10'); tg.setBackgroundColor('#0E0E10'); } catch (e) {} }
+
+    try {
+      const r = await fetch('config.json?v=' + Date.now(), { cache: 'no-store' });
+      config = await r.json();
+    } catch (e) {
+      return showState('Не вдалося завантажити налаштування', 'config.json: ' + e.message);
+    }
+    applyConfig();
+
+    try {
+      // Заголовок ngrok-skip-browser-warning прибирає сторінку-попередження безкоштовного ngrok
+      const r = await fetch(config.menuUrl, { headers: { 'ngrok-skip-browser-warning': '1' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      items = Array.isArray(data.items) ? data.items : [];
+    } catch (e) {
+      return showState('Меню тимчасово недоступне', 'menu: ' + e.message);
+    }
+    if (!items.length) return showState('Меню порожнє', '');
+    renderMenu();
+  }
+
+  function applyConfig() {
+    const name = config.restaurantName || 'Меню';
+    document.title = name;
+    const parts = name.split(' ');
+    $('title').innerHTML = parts.length > 1
+      ? esc(parts.slice(0, -1).join(' ')) + ' <span>' + esc(parts.at(-1)) + '</span>'
+      : esc(name);
+    $('tagline').textContent = [config.tagline, config.workingHours].filter(Boolean).join(' · ');
+    if (config.accentColor) document.documentElement.style.setProperty('--accent', config.accentColor);
+  }
+
+  function showState(title, detail) {
+    $('menu').innerHTML = `<div class="state"><b>${esc(title)}</b>Спробуйте пізніше${detail ? `<code>${esc(detail)}</code>` : ''}</div>`;
+  }
+
+  // ===== Меню =====
+  function categories() {
+    const found = [...new Set(items.map(i => i.category))];
+    const order = config.categoryOrder || [];
+    return found.sort((a, b) => {
+      const ia = order.indexOf(a), ib = order.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+  }
+
+  function photoHtml(item) {
+    const url = (config.photos || {})[String(item.id)];
+    if (url) return `<img class="photo" src="${esc(url)}" alt="${esc(item.name)}" loading="lazy">`;
+    return `<div class="photo-ph">${esc(String(item.name).charAt(0))}</div>`;
+  }
+
+  function controlsHtml(item) {
+    if (!item.available) return `<span class="badge-off">Немає</span>`;
+    const q = cart.get(item.id) || 0;
+    if (!q) return `<button class="add" data-add="${esc(item.id)}" aria-label="Додати">+</button>`;
+    return `<div class="qty"><button data-dec="${esc(item.id)}">−</button><b>${q}</b><button data-add="${esc(item.id)}">+</button></div>`;
+  }
+
+  function renderMenu() {
+    const cats = categories();
+    $('tabs').innerHTML = cats.map((c, i) =>
+      `<button class="tab${i === 0 ? ' active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+    $('menu').innerHTML = cats.map(c => `
+      <div class="section-title" id="cat-${esc(c)}">${esc(c)}</div>
+      <div class="grid">
+        ${items.filter(i => i.category === c).map(i => `
+          <div class="card${i.available ? '' : ' off'}">
+            ${photoHtml(i)}
+            <div class="card-body">
+              <div class="card-name">${esc(i.name)}</div>
+              <div class="card-desc">${esc(i.description)}</div>
+              <div class="card-foot">
+                <span class="price">${money(i.price)}</span>
+                <span id="ctl-${esc(i.id)}">${controlsHtml(i)}</span>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>`).join('');
+    updateCartBar();
+  }
+
+  // ===== Кошик =====
+  function change(id, delta) {
+    const item = byId(id);
+    if (!item || !item.available) return;
+    const q = (cart.get(item.id) || 0) + delta;
+    if (q <= 0) cart.delete(item.id); else cart.set(item.id, Math.min(q, 50));
+    const ctl = $('ctl-' + item.id);
+    if (ctl) ctl.innerHTML = controlsHtml(item);
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    updateCartBar();
+    if ($('cartScreen').classList.contains('show')) renderCart();
+  }
+
+  function totals() {
+    let count = 0, sum = 0;
+    cart.forEach((q, id) => { const it = byId(id); if (it) { count += q; sum += q * Number(it.price); } });
+    return { count, sum };
+  }
+
+  function updateCartBar() {
+    const { count, sum } = totals();
+    const onMenu = $('menuScreen').style.display !== 'none';
+    $('cartBar').classList.toggle('show', count > 0 && onMenu);
+    $('cartBarCount').textContent = `Кошик · ${count}`;
+    $('cartBarTotal').textContent = money(sum);
+  }
+
+  function renderCart() {
+    const { sum } = totals();
+    if (!cart.size) { go('menu'); return; }
+    $('cartList').innerHTML = [...cart.entries()].map(([id, q]) => {
+      const it = byId(id);
+      return `<div class="row">
+        <div><div class="name">${esc(it.name)}</div><div class="sub">${money(it.price)} × ${q}</div></div>
+        <div class="qty"><button data-dec="${esc(id)}">−</button><b>${q}</b><button data-add="${esc(id)}">+</button></div>
+      </div>`;
+    }).join('');
+    $('cartTotal').textContent = money(sum);
+  }
+
+  // ===== Навігація між екранами =====
+  function go(where) {
+    $('menuScreen').style.display = where === 'menu' ? '' : 'none';
+    ['cart', 'checkout', 'done'].forEach(s => $(s + 'Screen').classList.toggle('show', s === where));
+    if (where === 'cart') renderCart();
+    if (where === 'checkout') $('checkoutTotal').textContent = money(totals().sum);
+    window.scrollTo(0, 0);
+    updateCartBar();
+    if (tg && tg.BackButton) { where === 'menu' || where === 'done' ? tg.BackButton.hide() : tg.BackButton.show(); }
+  }
+  if (tg && tg.BackButton) tg.BackButton.onClick(() => {
+    if ($('checkoutScreen').classList.contains('show')) go('cart'); else go('menu');
+  });
+
+  function setMode(m) {
+    mode = m;
+    $('optDelivery').classList.toggle('active', m === 'delivery');
+    $('optPickup').classList.toggle('active', m === 'pickup');
+    $('addressField').style.display = m === 'delivery' ? '' : 'none';
+  }
+
+  // ===== Відправка замовлення =====
+  async function submit() {
+    if (sending) return;
+    const name = $('fName').value.trim();
+    const phone = $('fPhone').value.trim();
+    const address = $('fAddress').value.trim();
+    const comment = $('fComment').value.trim();
+
+    if (name.length < 2) return showError("Вкажіть ім'я");
+    if (phone.replace(/\D/g, '').length < 10) return showError('Вкажіть номер телефону');
+    if (mode === 'delivery' && address.length < 5) return showError('Вкажіть адресу доставки');
+    showError('');
+
+    // Ціни не відправляємо: n8n сам рахує суму з таблиці Menu
+    const order = {
+      order_id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)),
+      initData: tg ? tg.initData : '',
+      items: [...cart.entries()].map(([id, qty]) => ({ id, qty })),
+      customer: { name, phone },
+      delivery: mode,
+      address: mode === 'delivery' ? address : '',
+      comment
+    };
+
+    if (!config.orderUrl) {
+      console.log('ДЕМО: замовлення не відправлено, orderUrl порожній', order);
+      return showError('Прийом замовлень ще не підключено (демо). Дані замовлення — у консолі.');
+    }
+
+    sending = true;
+    $('submitBtn').disabled = true;
+    $('submitBtn').textContent = 'Відправляємо…';
+    try {
+      const r = await fetch(config.orderUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': '1' },
+        body: JSON.stringify(order)
+      });
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok || res.ok === false) throw new Error(res.message || ('HTTP ' + r.status));
+      cart.clear();
+      $('doneText').textContent = res.order_number
+        ? `Номер замовлення ${res.order_number}. Ми зв'яжемося з вами для підтвердження.`
+        : "Ми зв'яжемося з вами для підтвердження.";
+      go('done');
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    } catch (e) {
+      showError('Не вдалося відправити замовлення. Спробуйте ще раз. (' + e.message + ')');
+      sending = false;
+      $('submitBtn').disabled = false;
+      $('submitBtn').textContent = 'Підтвердити замовлення';
+    }
+  }
+  function showError(t) { $('formError').textContent = t; }
+
+  // ===== Обробка натискань (одна точка для всіх кнопок) =====
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.add !== undefined) return change(t.dataset.add, +1);
+    if (t.dataset.dec !== undefined) return change(t.dataset.dec, -1);
+    if (t.dataset.go) return go(t.dataset.go);
+    if (t.dataset.mode) return setMode(t.dataset.mode);
+    if (t.dataset.cat) {
+      document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+      const el = document.getElementById('cat-' + t.dataset.cat);
+      if (el) window.scrollTo({ top: el.offsetTop - 60, behavior: 'smooth' });
+      return;
+    }
+    if (t.id === 'submitBtn') return submit();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>
