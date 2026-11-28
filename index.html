@@ -253,7 +253,7 @@
   function photoHtml(item) {
     const id = String(item.id);
     const url = (config.photos || {})[id]
-      || (config.photosBase ? config.photosBase + encodeURIComponent(id) + (config.photosExt || '.jpg') : '');
+      || (typeof config.photosBase === 'string' ? config.photosBase + encodeURIComponent(id) + (config.photosExt || '.jpg') : '');
     const letter = esc(String(item.name).charAt(0));
     if (!url) return `<div class="photo-ph">${letter}</div>`;
     return `<img class="photo" src="${esc(url)}" alt="${esc(item.name)}" loading="lazy" data-letter="${letter}">`;
