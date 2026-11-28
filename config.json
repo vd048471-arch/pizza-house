@@ -13,5 +13,7 @@
     "Напої",
     "Десерти"
   ],
-  "photos": {}
+  "photos": {},
+  "photosBase": "img/",
+  "photosExt": ".jpg"
 }
