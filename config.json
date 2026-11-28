@@ -6,7 +6,12 @@
   "phone": "",
   "workingHours": "10:00–22:00",
   "menuUrl": "https://prenatal-clench-daylong.ngrok-free.dev/webhook/menu",
-  "orderUrl": "https://prenatal-clench-daylong.ngrok-free.dev/webhook-test/order",
-  "categoryOrder": ["Піца", "Закуски", "Напої", "Десерти"],
+  "orderUrl": "https://prenatal-clench-daylong.ngrok-free.dev/webhook/order",
+  "categoryOrder": [
+    "Піца",
+    "Закуски",
+    "Напої",
+    "Десерти"
+  ],
   "photos": {}
 }

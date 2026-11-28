@@ -22,6 +22,7 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: 15px; line-height: 1.4; min-height: 100vh; padding-bottom: 110px;
+    max-width: 560px; margin: 0 auto;
   }
   button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
   input, textarea { font: inherit; color: var(--text); }
@@ -79,6 +80,7 @@
   /* ---------- Нижня панель кошика ---------- */
   .cart-bar {
     position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 10;
+    max-width: 536px; margin: 0 auto;
     background: var(--accent); border-radius: 16px; padding: 15px 18px;
     display: none; align-items: center; justify-content: space-between;
     font-weight: 700; box-shadow: 0 10px 30px rgba(230, 57, 70, 0.35);
@@ -189,6 +191,7 @@
   const cart = new Map();    // id -> кількість
   let mode = 'delivery';     // 'delivery' | 'pickup'
   let sending = false;       // захист від подвійного натискання
+  let pendingOrderId = null; // той самий order_id при повторній спробі → n8n не створить дубль
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -357,7 +360,7 @@
 
     // Ціни не відправляємо: n8n сам рахує суму з таблиці Menu
     const order = {
-      order_id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)),
+      order_id: pendingOrderId || (pendingOrderId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2))),
       initData: tg ? tg.initData : '',
       items: [...cart.entries()].map(([id, qty]) => ({ id, qty })),
       customer: { name, phone },
@@ -381,15 +384,17 @@
         body: JSON.stringify(order)
       });
       const res = await r.json().catch(() => ({}));
-      if (!r.ok || res.ok === false) throw new Error(res.message || ('HTTP ' + r.status));
+      // Успіх — лише коли n8n явно відповів ok: true
+      if (!r.ok || res.ok !== true) throw new Error(res.message || ('HTTP ' + r.status));
       cart.clear();
+      pendingOrderId = null;
       $('doneText').textContent = res.order_number
         ? `Номер замовлення ${res.order_number}. Ми зв'яжемося з вами для підтвердження.`
         : "Ми зв'яжемося з вами для підтвердження.";
       go('done');
       if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     } catch (e) {
-      showError('Не вдалося відправити замовлення. Спробуйте ще раз. (' + e.message + ')');
+      showError('Замовлення не відправлено: ' + e.message);
       sending = false;
       $('submitBtn').disabled = false;
       $('submitBtn').textContent = 'Підтвердити замовлення';
